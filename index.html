@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>송금 열기</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--sub:#5b6370;--line:#d8dce3;--btn:#16181d;--btnink:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#101216;--card:#1a1d23;--ink:#f1f3f6;--sub:#a3abb8;--line:#2e333c;--btn:#f1f3f6;--btnink:#101216}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:24px 16px}
+  .card{max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  h1{font-size:20px;margin:0 0 14px}
+  dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+  dt{color:var(--sub)} dd{margin:0;font-weight:700;word-break:break-all;font-variant-numeric:tabular-nums}
+  a.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:18px;padding:16px;border-radius:12px;margin-top:10px}
+  a.one{background:var(--btn);color:var(--btnink)}
+  a.two{border:2px solid var(--btn);color:var(--ink)}
+  p.note{color:var(--sub);font-size:14px;margin:16px 0 0}
+  .empty{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>송금 열기</h1>
+  <div id="box"><p class="empty">보낼 곳 정보가 없는 링크예요.</p></div>
+  <p class="note">버튼을 누르면 앱이 계좌와 금액이 채워진 채로 열려요. 받는 사람 이름을 확인하고 인증하면 보내져요.</p>
+</div>
+<script>
+(function(){
+  var h = new URLSearchParams(location.hash.slice(1));
+  var bank = h.get('b'), code = h.get('c'), acc = (h.get('a')||'').replace(/[^0-9]/g,''), amt = (h.get('m')||'').replace(/[^0-9]/g,''), name = h.get('n')||'';
+  if(!bank || !acc) return;
+  var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var toss = 'supertoss://send?amount=' + (amt||0) + '&bank=' + encodeURIComponent(bank) + '&accountNo=' + acc + '&origin=qr';
+  var kakao = code ? 'https://link.kakaopay.com/t/money/to/bank?bank_code=' + encodeURIComponent(code) + '&bank_account_number=' + acc + (amt ? '&amount=' + amt : '') : '';
+  var html = '<dl><dt>받는 곳</dt><dd>' + esc(bank) + ' ' + esc(acc) + '</dd>' +
+    (name ? '<dt>예금주</dt><dd>' + esc(name) + '</dd>' : '') +
+    (amt ? '<dt>금액</dt><dd>' + Number(amt).toLocaleString('ko-KR') + '원</dd>' : '') + '</dl>' +
+    '<a class="btn one" id="t" href="' + esc(toss) + '">1. 토스로 보내기</a>' +
+    (kakao ? '<a class="btn two" href="' + esc(kakao) + '">2. 카카오페이로 보내기</a>' : '');
+  document.getElementById('box').innerHTML = html;
+})();
+</script>
+</body>
+</html>
